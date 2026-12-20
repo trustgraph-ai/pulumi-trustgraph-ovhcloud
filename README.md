@@ -16,8 +16,6 @@ The full stack includes:
 Keys and other configuration for the AI components are configured into
 TrustGraph using Kubernetes secrets.
 
-The Pulumi configuration uses OVHcloud AI Endpoints with Mistral Nemo Instruct model by default.
-
 This project uses the https://github.com/ovh/pulumi-ovh project which at the
 time of writing does not support provisioning keys for AI endpoints, so
 you have to create this key yourself using the console.
@@ -33,7 +31,7 @@ Roadmap to deploy:
 - Install Pulumi
 - Setup Pulumi
 - Configure your environment with OVHcloud credentials
-- Modify the local configuration to do what you want
+- Generate the deployment configuration
 - Deploy
 - Point DNS at the gateway load balancer
 - Use the system
@@ -123,11 +121,26 @@ Available node flavors:
 - `b2-60` - 16 vCPUs, 60GB RAM
 - `b2-120` - 32 vCPUs, 120GB RAM
 
-### Customize Resources
+### Generate the deployment configuration
 
-You can edit `resources.yaml` to customize what gets deployed to the cluster.
-The resources.yaml file was created using the TrustGraph config portal,
-so you can re-generate your own.
+Generate `resources.yaml` using the TrustGraph cloud config tool:
+
+```
+npx @trustgraph/cloud-config --platform ovh
+```
+
+This fetches the latest stable TrustGraph configuration for OVHcloud from
+the TrustGraph configuration API. To use a specific version:
+
+```
+npx @trustgraph/cloud-config --platform ovh --version 2.11
+```
+
+Or to use the latest (possibly unstable) version:
+
+```
+npx @trustgraph/cloud-config --platform ovh --latest
+```
 
 ### Set AI Endpoints Token
 
@@ -255,18 +268,8 @@ If AI features aren't working:
 
 ## How the config was built
 
-There's an AI model specified in config.json. Available AI models in
-OVHcloud AI Endpoints include:
-- `mistral-nemo-instruct-2407`
-- `mixtral-8x7b-instruct-0123`
-- `llama-3-8b-instruct`
-- `codestral-2405`
-
-The AI model specified in the config.json should match the model in the
-AI endpoint hostname specified in the Pulumi config.
-
 ```
-./update-config ovh-k8s 2.5.16
+npx @trustgraph/cloud-config --platform ovh
 ```
 
 ## Additional Resources
